@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ps" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#8c1d40">
+<title>د پښتو الفبا</title>
+<meta name="claude:search" content="د پښتو الفبا د زده کړې ساده ایپ. توري په بېلګو سره وګورئ او یوه لنډه ازموینه ورکړئ. A simple Pashto alphabet learning app with a quiz.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef4f6;--card:#fff;--ink:#132a3a;--accent:#8c1d40;--line:#b9ced6;--ok:#1f7a4d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10202b;--card:#18303f;--ink:#e8f1f4;--accent:#f08aa8;--line:#345365;--ok:#6fd3a0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10202b;--card:#18303f;--ink:#e8f1f4;--accent:#f08aa8;--line:#345365;--ok:#6fd3a0;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Naskh Arabic',serif;line-height:1.8}
+main{max-width:520px;margin:auto;padding:16px;text-align:center}
+h1{margin:0 0 8px;color:var(--accent)}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 14px;cursor:pointer}
+button[aria-pressed="true"]{border-color:var(--accent);border-width:3px}
+.stage{border-bottom:4px double var(--accent);padding:8px;margin:12px 0;min-height:230px}
+.big{font-size:5rem;line-height:1.5;color:var(--accent)}
+.pic{font-size:3.5rem}
+.word{font-size:1.8rem}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.grid button{font-size:1.6rem;padding:2px 0}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opts button{font-size:2rem}
+</style>
+</head>
+<body>
+<main>
+<h1>د پښتو زده کړه <small style="font-size:.9rem">۷</small></h1>
+<button id="tl" aria-pressed="true">توري / حروف<br>Letters</button> <button id="tq" aria-pressed="false">ازموینه / امتحان<br>Quiz</button> <button id="tg" aria-pressed="false">لوبه / کھیل<br>Game</button> <button id="tw" aria-pressed="false">لیکل / لکھنا<br>Writing</button> <button id="tn" aria-pressed="false">شمېرې / گنتی<br>Numbers</button> <button id="td" aria-pressed="false">قاموس / لغت<br>Dictionary</button>
+<section id="learn"><div class="stage" id="show" aria-live="polite"></div><div class="grid" id="grid"></div></section>
+<section id="quiz" hidden><div class="stage" id="q"></div><div class="opts" id="opts"></div><p id="msg" aria-live="polite"></p><button id="next">بله پوښتنه / اگلا سوال</button><p id="score"></p></section>
+<section id="game" hidden><div class="stage"><p>دا انځور پیدا کړئ<br><span lang="ur">یہ تصویر تلاش کریں</span></p><div class="big" id="gw"></div><p id="gm" aria-live="polite"></p></div><div class="opts" id="go"></div></section>
+<section id="write" hidden><p>په ګوته د توري پر سر ولیکئ.<br><span lang="ur">انگلی سے حرف کے اوپر لکھیں۔</span></p><canvas id="c" width="320" height="320" style="width:100%;max-width:320px;touch-action:none;background:var(--card);border:1px solid var(--line)"></canvas><p><span id="wm" aria-live="polite" style="display:block"></span><button id="lg">English ABC</button> <button id="clr">پاک کړئ / صاف کریں</button> <button id="nx">بل توری / اگلا حرف</button></p></section>
+<section id="nums" hidden><div class="stage" id="ns" aria-live="polite"></div><div class="opts" id="ng"></div></section>
+<section id="dict" hidden><p><input id="ds" type="search" aria-label="لټون / تلاش" placeholder="پښتو، اردو یا English" style="font:inherit;width:90%;padding:6px 10px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px"></p><div id="dl"></div></section>
+</main>
+<script>
+const L="ا,انار,🔴|ب,بادام,🌰|پ,پسه,🐑|ت,توت,🫐|ټ,ټوکرۍ,🧺|ث,ثمر,🍎|ج,جامې,👕|ځ,ځنګل,🌳|چ,چرګ,🐓|څ,څراغ,💡|ح,حلوا,🍮|خ,خولۍ,🧢|د,دروازه,🚪|ډ,ډوډۍ,🫓|ذ,ذره,✨|ر,رڼا,🔆|ړ,سړی,👨|ز,زمری,🦁|ژ,ژبه,👅|ږ,ږمنځ,🪮|س,سپوږمۍ,🌙|ش,شات,🍯|ښ,ښوونځی,🏫|ص,صابون,🧼|ض,ضعیف,🥀|ط,طوطي,🦜|ظ,ظرف,🥣|ع,عینکې,👓|غ,غوا,🐄|ف,فیل,🐘|ق,قلم,🖊️|ک,کتاب,📖|ګ,ګل,🌷|ل,لمر,☀️|م,ماهي,🐟|ن,نجلۍ,👧|ڼ,مڼه,🍎|و,وریجې,🍚|ه,هلک,👦|ی,یخ,🧊|ې,مېز,🪑|ۍ,کوچۍ,🐪|ئ,ځئ,🚶".split("|").map(s=>s.split(","));
+const $=i=>document.getElementById(i);
+const EN=Object.fromEntries("انار:pomegranate|بادام:almond|پسه:sheep|توت:mulberry|ټوکرۍ:basket|ثمر:fruit|جامې:clothes|ځنګل:forest|چرګ:rooster|څراغ:lamp|حلوا:halwa (sweet)|خولۍ:cap|دروازه:door|ډوډۍ:bread|ذره:particle|رڼا:light|سړی:man|زمری:lion|ژبه:tongue, language|ږمنځ:comb|سپوږمۍ:moon|شات:honey|ښوونځی:school|صابون:soap|ضعیف:weak|طوطي:parrot|ظرف:dish|عینکې:glasses|غوا:cow|فیل:elephant|قلم:pen|کتاب:book|ګل:flower|لمر:sun|ماهي:fish|نجلۍ:girl|مڼه:apple|وریجې:rice|هلک:boy|یخ:ice|مېز:table|کوچۍ:nomad woman|ځئ:let's go|سلام:hello|مننه:thank you|هو:yes|نه:no|اوبه:water|چای:tea|شیدې:milk|غوښه:meat|مالګه:salt|بوره:sugar|هګۍ:egg|مور:mother|پلار:father|ورور:brother|خور:sister|زوی:son|لور:daughter|ماشوم:child|ملګری:friend|کور:house|ښار:city|کلی:village|لاره:road|موټر:car|دوکان:shop|پیسې:money|کار:work|ښوونکی:teacher|روغتون:hospital|درمل:medicine|سترګه:eye|غوږ:ear|پوزه:nose|خوله:mouth|لاس:hand|پښه:foot|زړه:heart|ورځ:day|شپه:night|سهار:morning|ماښام:evening|نن:today|سبا:tomorrow|پرون:yesterday|باران:rain|اور:fire|ښه:good|بد:bad|لوی:big|کوچنی:small|راشه:come|لاړ شه:go|ستاسو نوم څه دی؟:What is your name?|څنګه یاست؟:How are you?|زه ښه یم:I am fine|دا په څو دی؟:How much is this?".split("|").map(s=>s.split(":")));
+const S="zero,one,two,three,four,five,six,seven,eight,nine,ten,eleven,twelve,thirteen,fourteen,fifteen,sixteen,seventeen,eighteen,nineteen".split(","),Y="twenty,thirty,forty,fifty,sixty,seventy,eighty,ninety".split(",");
+const num=i=>i<20?S[i]:i===100?"one hundred":Y[Math.floor(i/10)-2]+(i%10?"-"+S[i%10]:"");
+const M=Object.fromEntries("انار:انار|بادام:بادام|پسه:بھیڑ|توت:شہتوت|ټوکرۍ:ٹوکری|ثمر:پھل|جامې:کپڑے|ځنګل:جنگل|چرګ:مرغا|څراغ:چراغ|حلوا:حلوہ|خولۍ:ٹوپی|دروازه:دروازہ|ډوډۍ:روٹی|ذره:ذرہ|رڼا:روشنی|سړی:آدمی|زمری:شیر|ژبه:زبان|ږمنځ:کنگھی|سپوږمۍ:چاند|شات:شہد|ښوونځی:اسکول|صابون:صابن|ضعیف:کمزور|طوطي:طوطا|ظرف:برتن|عینکې:عینک|غوا:گائے|فیل:ہاتھی|قلم:قلم|کتاب:کتاب|ګل:پھول|لمر:سورج|ماهي:مچھلی|نجلۍ:لڑکی|مڼه:سیب|وریجې:چاول|هلک:لڑکا|یخ:برف|مېز:میز|کوچۍ:خانہ بدوش عورت|ځئ:چلیں".split("|").map(s=>s.split(":")));
+function show(i){const [l,w,p]=L[i];$("show").innerHTML=`<div class="big">${l}</div><div class="pic">${p}</div><div class="word">${w}</div><div lang="ur">اردو: ${M[w]}</div><div dir="ltr">${EN[w]}</div>`;[...$("grid").children].forEach((b,j)=>b.setAttribute("aria-pressed",j==i))}
+L.forEach((x,i)=>{const b=document.createElement("button");b.textContent=x[0];b.onclick=()=>{show(i);scrollTo(0,0)};$("grid").append(b)});
+show(0);
+const starts=L.filter(x=>x[1].startsWith(x[0]));
+let right=0,total=0,last;
+const pick=()=>starts[Math.floor(Math.random()*starts.length)];
+function ask(){let a;do a=pick();while(a===last);last=a;
+const set=new Set([a]);while(set.size<3)set.add(pick());
+$("q").innerHTML=`<div class="pic">${a[2]}</div><div class="word">${a[1]}</div><div lang="ur">${M[a[1]]}</div><div dir="ltr">${EN[a[1]]}</div><p>دا کلمه په کوم توري پیلېږي؟<br><span lang="ur">یہ لفظ کس حرف سے شروع ہوتا ہے؟</span></p>`;
+$("msg").textContent="";$("opts").textContent="";let done=false;
+[...set].sort(()=>Math.random()-.5).forEach(o=>{const b=document.createElement("button");b.textContent=o[0];b.onclick=()=>{if(done)return;done=true;total++;if(o===a)right++;$("msg").textContent=o===a?"شاباس! سم دی / درست ہے ✅":`سم ځواب / درست جواب: ${a[0]}`;$("score").textContent=`سم ځوابونه: ${right} له ${total} څخه`};$("opts").append(b)})}
+$("next").onclick=ask;ask();
+const mix=a=>a.sort(()=>Math.random()-.5);
+function play(){const set=new Set();while(set.size<6)set.add(pick());const c=[...set],a=c[Math.floor(Math.random()*6)];$("gw").innerHTML=`${a[1]}<div class="word" lang="ur">${M[a[1]]}</div><div class="word" dir="ltr">${EN[a[1]]}</div>`;$("gm").textContent="";$("go").textContent="";let done=false;mix(c).forEach(o=>{const b=document.createElement("button");b.textContent=o[2];b.onclick=()=>{if(done)return;if(o===a){done=true;$("gm").textContent="شاباس! ✅ بہت خوب";setTimeout(play,1200)}else $("gm").textContent="بیا هڅه وکړئ / دوبارہ کوشش کریں"};$("go").append(b)})}
+const cv=$("c"),x=cv.getContext("2d");let w=0,down=false;
+const col=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let en=false;
+const AZ=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(c=>c+c.toLowerCase());
+function guide(){clearTimeout(tm);ink=[];$("wm").textContent="";x.clearRect(0,0,320,320);x.fillStyle=col("--line");x.font="200px 'Noto Naskh Arabic',serif";x.textAlign="center";x.textBaseline="middle";x.direction=en?"ltr":"rtl";x.fillText(en?AZ[w]:L[w][0],160,160)}
+$("lg").onclick=()=>{en=!en;w=0;$("lg").textContent=en?"پښتو توري":"English ABC";guide()};
+const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*320/r.height]};
+let ink=[],tm;
+function judge(){if(!ink.length)return;if(check()){$("wm").textContent="✅ شاباس! / Well done";tm=setTimeout(()=>{w=(w+1)%(en?26:L.length);guide()},1500)}else{$("wm").textContent="❌ غلط دی، بیا یې ولیکئ / دوبارہ لکھیں / Try again";tm=setTimeout(()=>{const t=$("wm").textContent;guide();$("wm").textContent=t},1200)}}
+function pen(c,s,width){c.lineWidth=width;c.lineCap=c.lineJoin="round";c.beginPath();c.moveTo(...s[0]);for(const p of s)c.lineTo(p[0]+.1,p[1]);c.stroke()}
+function mask(draw){const c=document.createElement("canvas");c.width=c.height=320;const g=c.getContext("2d",{willReadFrequently:true});draw(g);const d=g.getImageData(0,0,320,320).data;return Uint8Array.from({length:102400},(_,i)=>d[i*4+3]>100?1:0)}
+function glyph(g,extra){g.font="200px 'Noto Naskh Arabic',serif";g.textAlign="center";g.textBaseline="middle";g.direction=en?"ltr":"rtl";const t=en?AZ[w]:L[w][0];g.fillText(t,160,160);if(extra){g.lineWidth=extra;g.strokeText(t,160,160)}}
+function check(){if(!ink.length)return false;
+const G=mask(g=>glyph(g,0)),near=mask(g=>glyph(g,36)),thin=mask(g=>ink.forEach(s=>pen(g,s,10))),wide=mask(g=>ink.forEach(s=>pen(g,s,30)));
+let used=0,inside=0;thin.forEach((v,i)=>{if(v){used++;inside+=near[i]}});if(inside<used*.7)return false;
+let all=0,hit=0;for(let i=0;i<102400;i++){if(!G[i])continue;let size=0,got=0;const q=[i];G[i]=0;while(q.length){const p=q.pop();size++;got+=wide[p];for(const n of[p-1,p+1,p-320,p+320])if(G[n]){G[n]=0;q.push(n)}}if(size>40&&got<size*.4)return false;all+=size;hit+=got}
+return hit>=all*.7}
+cv.onpointerdown=e=>{clearTimeout(tm);down=true;cv.setPointerCapture(e.pointerId);ink.push([at(e)]);x.strokeStyle=col("--accent");pen(x,ink.at(-1),10)};
+cv.onpointermove=e=>{if(!down)return;const s=ink.at(-1);s.push(at(e));x.strokeStyle=col("--accent");pen(x,s.slice(-2),10)};
+cv.onpointerup=cv.onpointercancel=()=>{down=false;clearTimeout(tm);tm=setTimeout(judge,1500)};
+$("clr").onclick=guide;
+$("nx").onclick=()=>{if(!check()){$("wm").textContent="❌ سم یې ولیکئ / درست لکھیں / Write it correctly";return}w=(w+1)%(en?26:L.length);guide();$("wm").textContent="✅ شاباس!"};
+const N="صفر,یو,دوه,درې,څلور,پنځه,شپږ,اووه,اته,نهه,لس,یوولس,دولس,دیارلس,څوارلس,پنځلس,شپاړس,اوولس,اتلس,نولس,شل,یوویشت,دوه ویشت,درویشت,څلرویشت,پنځه ویشت,شپږ ویشت,اووه ویشت,اته ویشت,نهه ویشت".split(",");
+const U=N.slice(1,10);
+["دېرش","څلوېښت","پنځوس","شپېته","اویا","اتیا","نوي"].forEach(t=>N.push(t,...U.map(u=>u+" "+t)));
+N.push("سل");
+N.forEach((n,i)=>EN[n]=num(i));
+const UR="صفر,ایک,دو,تین,چار,پانچ,چھ,سات,آٹھ,نو,دس,گیارہ,بارہ,تیرہ,چودہ,پندرہ,سولہ,سترہ,اٹھارہ,انیس,بیس,اکیس,بائیس,تئیس,چوبیس,پچیس,چھبیس,ستائیس,اٹھائیس,انتیس,تیس,اکتیس,بتیس,تینتیس,چونتیس,پینتیس,چھتیس,سینتیس,اڑتیس,انتالیس,چالیس,اکتالیس,بیالیس,تینتالیس,چوالیس,پینتالیس,چھیالیس,سینتالیس,اڑتالیس,انچاس,پچاس,اکیاون,باون,ترپن,چون,پچپن,چھپن,ستاون,اٹھاون,انسٹھ,ساٹھ,اکسٹھ,باسٹھ,تریسٹھ,چونسٹھ,پینسٹھ,چھیاسٹھ,سڑسٹھ,اڑسٹھ,انہتر,ستر,اکہتر,بہتر,تہتر,چوہتر,پچہتر,چھہتر,ستتر,اٹھہتر,اناسی,اسی,اکیاسی,بیاسی,تراسی,چوراسی,پچاسی,چھیاسی,ستاسی,اٹھاسی,نواسی,نوے,اکیانوے,بانوے,ترانوے,چورانوے,پچانوے,چھیانوے,ستانوے,اٹھانوے,ننانوے,سو".split(",");
+$("ng").style.gridTemplateColumns="repeat(5,1fr)";
+N.forEach((n,i)=>{const b=document.createElement("button");const d=i.toLocaleString("fa-AF");b.textContent=d;const f=()=>$("ns").innerHTML=`<div class="big">${d}</div><div class="word">${n}</div><div lang="ur">اردو: ${UR[i]}</div><div dir="ltr">${EN[n]}</div><div>${i<=20?"⭐".repeat(i):""}</div>`;b.onclick=()=>{f();$("ns").scrollIntoView()};$("ng").append(b);if(i===1)f()});
+const D=Object.entries(M).concat("سلام:سلام|مننه:شکریہ|هو:ہاں|نه:نہیں|اوبه:پانی|چای:چائے|شیدې:دودھ|غوښه:گوشت|مالګه:نمک|بوره:چینی|هګۍ:انڈا|مور:ماں|پلار:باپ|ورور:بھائی|خور:بہن|زوی:بیٹا|لور:بیٹی|ماشوم:بچہ|ملګری:دوست|کور:گھر|ښار:شہر|کلی:گاؤں|لاره:راستہ|موټر:گاڑی|دوکان:دکان|پیسې:پیسے|کار:کام|ښوونکی:استاد|روغتون:ہسپتال|درمل:دوا|سترګه:آنکھ|غوږ:کان|پوزه:ناک|خوله:منہ|لاس:ہاتھ|پښه:پاؤں|زړه:دل|ورځ:دن|شپه:رات|سهار:صبح|ماښام:شام|نن:آج|سبا:کل (آنے والا)|پرون:کل (گزرا ہوا)|باران:بارش|اور:آگ|ښه:اچھا|بد:برا|لوی:بڑا|کوچنی:چھوٹا|راشه:آؤ|لاړ شه:جاؤ|ستاسو نوم څه دی؟:آپ کا نام کیا ہے؟|څنګه یاست؟:آپ کیسے ہیں؟|زه ښه یم:میں ٹھیک ہوں|دا په څو دی؟:یہ کتنے کا ہے؟".split("|").map(s=>s.split(":")),N.map((n,i)=>[n,UR[i]]));
+function find(){const q=$("ds").value.trim();const r=D.filter(([p,u])=>p.includes(q)||u.includes(q)||EN[p].toLowerCase().includes(q.toLowerCase()));$("dl").innerHTML=r.map(([p,u])=>`<p style="border-bottom:1px solid var(--line);margin:0;padding:6px"><b>${p}</b><br><span lang="ur">${u}</span><br><span dir="ltr">${EN[p]}</span></p>`).join("")||"<p>دا کلمه لا نشته / یہ لفظ ابھی موجود نہیں</p>"}
+$("ds").oninput=find;find();
+const T={td:"dict",tl:"learn",tq:"quiz",tg:"game",tw:"write",tn:"nums"};
+Object.keys(T).forEach(k=>$(k).onclick=()=>{for(const j in T){$(T[j]).hidden=j!==k;$(j).setAttribute("aria-pressed",j===k)}if(k==="tw")guide();if(k==="tg")play()});
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
+</body>
+</html>
